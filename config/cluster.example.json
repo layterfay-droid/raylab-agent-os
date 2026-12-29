@@ -1,0 +1,57 @@
+{
+  "_comment": "Example multi-node cluster topology using RFC 5737 documentation IPs. Copy to ~/.config/raylab-agent-os/cluster.json and customize for your machines.",
+  "schema_version": 1,
+  "default_primary": "node-primary",
+  "ollama_host": "http://192.0.2.10:11434",
+  "memory_rpc_remote": "node-primary",
+  "nodes": {
+    "node-primary": {
+      "hostname": "node-primary.local",
+      "role": "primary-server",
+      "lan_ip": "192.0.2.10",
+      "mesh_ip": "198.51.100.10",
+      "ssh_user": "agent-user",
+      "ram_gb": 16,
+      "ram_tier": "standard-16gb",
+      "max_swarm_workers": 5,
+      "memory_writer": true,
+      "services": ["ollama", "memory-rpc", "mcp-catalyst"]
+    },
+    "node-mobile": {
+      "hostname": "node-mobile.local",
+      "role": "mobile-tablet",
+      "lan_ip": "192.0.2.11",
+      "mesh_ip": "198.51.100.11",
+      "ssh_user": "agent-user",
+      "ram_gb": 4,
+      "ram_tier": "constrained-4gb",
+      "max_swarm_workers": 2,
+      "memory_writer": false,
+      "services": ["mcp-catalyst"]
+    },
+    "node-edge": {
+      "hostname": "node-edge.local",
+      "role": "edge-ipc",
+      "lan_ip": "192.0.2.12",
+      "mesh_ip": "198.51.100.12",
+      "ssh_user": "agent-user",
+      "ram_gb": 8,
+      "ram_tier": "mid-8gb",
+      "max_swarm_workers": 3,
+      "memory_writer": false,
+      "services": ["mcp-catalyst"]
+    },
+    "node-standby": {
+      "hostname": "node-standby.local",
+      "role": "standby-workstation",
+      "lan_ip": "192.0.2.13",
+      "mesh_ip": "198.51.100.13",
+      "ssh_user": "agent-user",
+      "ram_gb": 16,
+      "ram_tier": "standard-16gb",
+      "max_swarm_workers": 5,
+      "memory_writer": false,
+      "services": ["mcp-catalyst"]
+    }
+  }
+}

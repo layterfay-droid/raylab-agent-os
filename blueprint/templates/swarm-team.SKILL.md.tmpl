@@ -1,0 +1,57 @@
+---
+name: swarm-team
+description: Project-level /swarm team overlay for <PROJECT_NAME> — defines project-specific worker roles, model pins, team presets, hard gates, and pointer-brief snippets. Composes on top of global raylab-swarm inside /swarm sessions.
+---
+
+# <PROJECT_NAME> — Swarm Team Overlay (`swarm-team`)
+
+> **How to use this template:** Copy this file to `<project>/.agents/skills/swarm-team/SKILL.md` and replace every `<...>` placeholder with real project details. Keep `name: swarm-team` unchanged so `raylab-swarm` Step 0 discovers it automatically in new chats and after `/compact`.
+
+Composes on top of the global base (`raylab-swarm`), inheriting all Global Safety Floor rules (Zero-Secret, Hardware Flash Hard-Stop, model policy, Node RAM caps, Land-Before-Kill, Studio Lights-Off).
+
+- **Related workflow / domain skills:** `<e.g., .agents/skills/<workflow>/SKILL.md or docs/...>`
+- **Swarm Handoff Ledger:** `.agents/swarm_handoff.md` *(Rolling snapshot <= 60 lines — read and cross-check `git log -n 3` before starting new jobs)*
+
+---
+
+## 1. Project Role Roster & Model Pins
+
+Always use workspace-relative paths. Never instruct workers to call MCP tools or `invoke_subagent`.
+
+| Role (`name`) | Model Pin | Workspace | Owns | Do Not Touch |
+| :--- | :--- | :---: | :--- | :--- |
+| **`architect`** | `<flagship-high>` *(`xhigh` only for major redesigns)* | `inherit` *(Read-Only)* | Architecture, design review, audit | Source edits, deploys/flashing, secrets |
+| **`scout`** | `<fast-high>` | `inherit` *(Read-Only)* | Codebase recon, docs lookup, evidence | `src/`, secrets |
+| **`builder`** | `<fast-high>` | `inherit` *(or `share` when parallel)* | Code & tests under `<path>` | `<excluded paths>`, secrets |
+| **`verifier`** | `<flagship-high>` | `inherit` *(Read-Only on `src/`)* | Tests, empirical proof, bug hunting | `src/`, deploys/uploads/flashing |
+| **`<custom-role>`** *(optional)* | `<model-pin>` | `inherit` | `<domain responsibility>` | `<exclusions>` |
+
+---
+
+## 2. Project Presets
+
+- **Preset P1 — `<primary workflow>`:** `<worker-1>` -> `<worker-2>` -> `<worker-3>`
+  - Flow: `<2-3 line summary>`
+- **Preset P2 — `<code / upgrade workflow>`:** `[architect]` -> `builder` -> `verifier`
+  - Flow: `<2-3 line summary>`
+
+---
+
+## 3. Project Hard Gates & Node Affinity
+
+1. **Node Affinity:** `<e.g., run GPU jobs on node-primary; hardware tests on attached host>`
+2. **Mandatory Gates:** `<exact test / lint / preview commands required before completion>`
+3. **Safety Gates:** `<e.g., never deploy/upload/flash without explicit user approval>`
+4. **Quota Guard (`Studio Lights-Off` + Handoff Ledger):** Kill executors (`builder`/`scout`/`monitor`) and `verifier` when each job closes (keep `verifier` only during fix/re-test loops of the same job). Keep `architect` across sub-jobs in the same phase; overwrite `.agents/swarm_handoff.md` (<= 60 lines) before retiring it at phase end. Avoid `@role` mentions in prose/reports.
+
+---
+
+## 4. Pointer-Brief Snippets (<= 20 lines)
+
+```text
+0. Read First: .agents/skills/swarm-team/SKILL.md (Role: <role>) + .agents/swarm_handoff.md (if present) + <workflow-skill-path>
+1. Owns: <workspace-relative paths>
+2. Do Not Touch: <explicit exclusions>
+3. Done & Proof: <exact verification command & Exit Code 0 criteria>
+4. Handoff: post @<next-peer or coordinator> [done] (cite #seq + 3-part report)
+```

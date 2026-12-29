@@ -1,0 +1,59 @@
+# `raylab-agent-os` (คู่มือฉบับภาษาไทย)
+
+**พิมพ์เขียวระบบปฏิบัติการสำหรับทีม AI Agent ที่ใช้งานจริงบนคลัสเตอร์หลายเครื่อง** — แยกโค้ดออกจากค่าตั้งค่าส่วนตัว โฮสต์ รหัสผ่าน และฐานข้อมูลจริงอย่างสะอาด พร้อมเปิดเป็นโอเพนซอร์สอย่างปลอดภัย
+
+> **ภาษา:** [English (`README.md`)](README.md) | ภาษาไทย (ไฟล์นี้) | [ตัวอย่างกฎจริงภาษาไทยฉบับคัดกรอง (`AGENTS.raylab-th.md`)](blueprint/rules/examples/AGENTS.raylab-th.md)
+
+---
+
+## มีอะไรอยู่ในระบบนี้
+
+| ชั้นงาน | หน้าที่หลัก | ตำแหน่งไฟล์ |
+| :--- | :--- | :--- |
+| **1. กฎกลางและสมุดโน้ต** | วินัยคิดก่อนทำ 3 จังหวะ (สำรวจ -> ลงมือ -> ตรวจและเก็บกวาด), การกล้าท้วงตรง ๆ, ด่านหยุดก่อนแฟลชฮาร์ดแวร์, Zero-Secret และสมุดจดหน้างานคุมขนาดไม่เกิน 80 บรรทัด / 4 KB | `blueprint/rules/` |
+| **2. คู่มือจัดทีม (`raylab-swarm`)** | บทบาทมาตรฐาน 5 ตำแหน่ง (`architect`, `scout`, `builder`, `verifier`, `monitor`), สูตรทีม Presets A/B/C, การเขียนบรีฟสั้นชี้ไฟล์, กฎคุมแรมตามเครื่อง (`16 GB / 8 GB / 4 GB`) และสูตร `Studio Lights-Off` | `blueprint/skills/raylab-swarm/SKILL.md`, `blueprint/templates/` |
+| **3. Hook กรองข้อความยาว** | ดักจับคำสั่งที่พิมพ์ log ยาว (เช่น `pytest`) เพื่อลดโทเคนแต่ยังเก็บ error ครบ (นำหน้าด้วย `RAW=1 ` หากต้องการผลดิบ) | `catalyst/command_filter_hook.py`, `smart_test_runner.py`, `noise_filter_wrapper.py` |
+| **4. ความจำกลาง SQLite Tri-Store** | แยก `memory_manual.db` + `memory_auto.db` รวมเป็น `memory.db` ในแต่ละเครื่อง ซิงค์ข้ามเครื่องผ่าน SSH-RPC (`agent-memory pull/push`) **ห้ามซิงค์ไฟล์ `.db` ผ่าน Syncthing** | `catalyst/agent_memory.py`, `memory_rpc.py` |
+| **5. ชุดเครื่องมือ Catalyst (MCP + CLI)** | เครื่องมืออ่าน/แก้ AST, วิเคราะห์ผลกระทบ, diff เชิงโครงสร้าง, จุดเซฟและ rollback, สร้างเทสต์, เชื่อม Ollama และสั่งงานข้ามโหนด (`node-exec`) | `catalyst/` |
+
+---
+
+## โครงสร้าง Core vs. แพ็กเสริม
+
+- **Phase 1 — Core (`v1.0.0`)**: พร้อมใช้งานผ่าน `./install.sh --core` ประกอบด้วย `blueprint/`, `config/`, `docs/`, เครื่องมือแกนกลาง `catalyst/`, และตัวตรวจความปลอดภัย `tools/pre_push_gate.py`
+- **Phase 2 — แพ็กเสริม (`packs/`)** *(ทยอยแยกเสริมตามต้องการ)*:
+  - `packs/subagents/` — บทบาทลูกทีมเฉพาะทางพร้อมกฎ Watchdog 900 วินาที
+  - `packs/ops-sentinel/` — ตัวส่องสุขภาพเครื่อง, พอร์ต, MCU, และระบบควบคุม GUI
+  - `packs/eda-kicad/` — ชุดจัดการ PCB/KiCad และ Freerouting แบบ headless
+
+---
+
+## เริ่มต้นใช้งานเร็ว (Quickstart)
+
+```bash
+# 1. Clone ไว้ในโฟลเดอร์โปรเจกต์ปกติ (ห้ามทำ git init ใน ~/.gemini/)
+git clone <your-repo-url> raylab-agent-os
+cd raylab-agent-os
+
+# 2. ทดลองดูรายการไฟล์ที่จะสร้างและเชื่อม symlink ก่อนลงมือจริง
+./install.sh --dry-run
+
+# 3. ติดตั้งชุด Core (รองรับแพ็กเสริมด้วย --with-subagents, --with-ops, --with-eda, --all)
+./install.sh --core
+
+# 4. คัดลอกไฟล์ตัวอย่างเพื่อตั้งค่าเครื่องและรหัสผ่านของคุณเอง (ไม่ถูก track ใน git)
+cp config/cluster.example.json config/cluster.json
+mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/raylab-agent-os"
+cp config/.env.example "${XDG_CONFIG_HOME:-$HOME/.config}/raylab-agent-os/secrets.env"
+chmod 600 "${XDG_CONFIG_HOME:-$HOME/.config}/raylab-agent-os/secrets.env"
+```
+
+---
+
+## ความปลอดภัยและความเป็นส่วนตัว
+
+- **แยกออกจากโฟลเดอร์ใช้งานจริง**: โค้ดรีโปนี้อยู่แยกต่างหากเพื่อไม่ให้กระทบ `~/.gemini/` หรือฐานข้อมูลที่กำลังทำงาน
+- **ไม่ฝังค่าส่วนตัวในโค้ด**: IP, ชื่อเครื่อง, ช่องทางแจ้งเตือน และคีย์ลับทั้งหมดถูกดึงจาก `config/cluster.json` และ `secrets.env` (โหมด `0600`)
+- **ตรวจจับก่อน push อัตโนมัติ**: รัน `python3 tools/pre_push_gate.py` เพื่อสแกนกัน IP ส่วนตัว, ชื่อเครื่องจริง, พาทส่วนตัว, หัวข้อแจ้งเตือน, และคีย์ลับ พร้อมทดสอบรันบน `$HOME` จำลอง
+
+ดูรายละเอียดเชิงเทคนิคฉบับเต็มได้ที่โฟลเดอร์ [`docs/`](docs/architecture.md) — เผยแพร่ภายใต้สัญญาอนุญาต [MIT License](LICENSE)

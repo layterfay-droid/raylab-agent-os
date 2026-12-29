@@ -1,0 +1,33 @@
+# Databases & local SQLite runtime state
+*.db*
+*.sqlite*
+
+# Secrets & environment files
+secrets.env
+.env
+!.env.example
+
+# Local cluster topology & personal config
+cluster.json
+!cluster.example.json
+config.json
+
+# Runtime logs, transcripts & state files
+*.jsonl
+
+# Backups & temporary files
+*.bak*
+*.tmp
+
+# Syncthing metadata
+.stfolder/
+.stignore
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# OS noise
+.DS_Store

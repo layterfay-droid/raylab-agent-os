@@ -1,0 +1,27 @@
+[Unit]
+Description=RayLab Outside-In Cluster Sentinel Daemon
+After=network-online.target tailscaled.service
+Wants=network-online.target tailscaled.service
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__HOME__
+Environment=HOME=__HOME__
+EnvironmentFile=-__HOME__/.config/raylab-agent-os/secrets.env
+ExecStart=/usr/bin/python3 /opt/raylab-sentinel/sentinel.py
+Restart=always
+RestartSec=10s
+
+# Strict Resource Constraints (Always Free Protection)
+MemoryMax=50M
+MemoryHigh=40M
+CPUQuota=10%
+
+# Security & Storage
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/dev/shm /var/lib/raylab-sentinel /tmp
+
+[Install]
+WantedBy=multi-user.target
