@@ -6,6 +6,32 @@
 
 ---
 
+## ติดตั้งง่ายใน 1 Prompt สำหรับ AI Agent (แนะนำสำหรับมือใหม่)
+
+ไม่ได้เป็นสายเขียนโค้ดหรือเพิ่งตามมาจาก YouTube? **ไม่ต้องนั่งไล่อ่านเอง 100 กว่าไฟล์ครับ** — ก๊อปปี้ข้อความด้านล่างไปวางใน **Antigravity**, **Cursor** หรือ **Claude Code** ได้เลย ตัว AI จะช่วยเข้าไปสำรวจรีโป อธิบายเป็นภาษาคน และถามก่อนลงมือทุกขั้นตอนอย่างปลอดภัย:
+
+```text
+ช่วยเข้าไปสำรวจ https://github.com/layterfay-droid/raylab-agent-os.git แล้วช่วยฉันเลือกนำไปใช้งานอย่างปลอดภัยที
+อธิบายเป็นภาษาไทยง่าย ๆ สำหรับคนไม่ใช่สายเขียนโค้ด ไม่ต้องยกชื่อไฟล์ทั้งหมดมาพร้อมกัน
+
+ขอให้ยึดกติกาความปลอดภัยนี้ก่อน:
+1. ให้ clone ไว้ในโฟลเดอร์โปรเจกต์ปกติเท่านั้น (ห้าม clone เข้าไปใน ~/.gemini/)
+2. ห้ามเขียนทับกฎ สกิล หรือไฟล์ตั้งค่าเดิมของฉันก่อนถาม และให้สำรองไฟล์เดิมไว้ก่อนเสมอ
+3. ก่อนติดตั้ง ให้ถามฉันก่อนว่าจะเลือกทางไหน:
+   (a) Rules + Notebook อย่างเดียว — คัดลอก blueprint/rules/AGENTS.example.md และ blueprint/rules/notebook.example.md (ดูตัวอย่างภาษาไทยประกอบได้ที่ blueprint/rules/examples/AGENTS.raylab-th.md) แล้วช่วยกรอกช่อง <...> ให้เข้ากับงานของฉัน
+   (b) Swarm Playbook อย่างเดียว — นำ blueprint/skills/raylab-swarm/SKILL.md (และตัวเลือกเสริม blueprint/templates/swarm-team.SKILL.md.tmpl) ไปติดตั้งในโฟลเดอร์ skills
+   (c) Full Core install — รัน ./install.sh --dry-run ดูก่อน แล้วสรุปให้ฉันฟังว่าจะสร้างหรือเชื่อมไฟล์อะไรบ้าง รอฉันอนุมัติก่อนรัน ./install.sh --core จากนั้นช่วยแนะนำการตั้งค่า config/cluster.example.json และ secrets.env (ห้ามโชว์หรือ commit รหัสผ่าน/API key)
+4. เริ่มจากสรุปสั้น ๆ ว่าแต่ละตัวเลือกเหมาะกับใคร (3–5 บรรทัด) แล้วถามฉันว่าจะเลือกข้อไหน
+```
+
+| ทางเลือก | เหมาะกับใคร | สิ่งที่จะได้ใช้งาน |
+| :--- | :--- | :--- |
+| **(a) Rules + Notebook อย่างเดียว** | อยากได้วินัย AI และสมุดจดหน้างานภายใน 2 นาที | `blueprint/rules/AGENTS.example.md`, `blueprint/rules/notebook.example.md` |
+| **(b) Swarm Playbook อย่างเดียว** | อยากได้สูตรจัดทีมหลายเอเจนต์ (`/swarm`) | `blueprint/skills/raylab-swarm/SKILL.md` (+ แม่แบบ `swarm-team.SKILL.md.tmpl`) |
+| **(c) Full Core install** | ใช้เต็มระบบหรือมีหลายเครื่อง (Hook, Memory, Catalyst) | `./install.sh --dry-run` -> `./install.sh --core` + `cluster.json` / `secrets.env` |
+
+---
+
 ## มีอะไรอยู่ในระบบนี้
 
 | ชั้นงาน | หน้าที่หลัก | ตำแหน่งไฟล์ |
@@ -32,7 +58,7 @@
 
 ```bash
 # 1. Clone ไว้ในโฟลเดอร์โปรเจกต์ปกติ (ห้ามทำ git init ใน ~/.gemini/)
-git clone <your-repo-url> raylab-agent-os
+git clone https://github.com/layterfay-droid/raylab-agent-os.git raylab-agent-os
 cd raylab-agent-os
 
 # 2. ทดลองดูรายการไฟล์ที่จะสร้างและเชื่อม symlink ก่อนลงมือจริง
@@ -55,5 +81,13 @@ chmod 600 "${XDG_CONFIG_HOME:-$HOME/.config}/raylab-agent-os/secrets.env"
 - **แยกออกจากโฟลเดอร์ใช้งานจริง**: โค้ดรีโปนี้อยู่แยกต่างหากเพื่อไม่ให้กระทบ `~/.gemini/` หรือฐานข้อมูลที่กำลังทำงาน
 - **ไม่ฝังค่าส่วนตัวในโค้ด**: IP, ชื่อเครื่อง, ช่องทางแจ้งเตือน และคีย์ลับทั้งหมดถูกดึงจาก `config/cluster.json` และ `secrets.env` (โหมด `0600`)
 - **ตรวจจับก่อน push อัตโนมัติ**: รัน `python3 tools/pre_push_gate.py` เพื่อสแกนกัน IP ส่วนตัว, ชื่อเครื่องจริง, พาทส่วนตัว, หัวข้อแจ้งเตือน, และคีย์ลับ พร้อมทดสอบรันบน `$HOME` จำลอง
+
+---
+
+## โปรเจกต์ที่เกี่ยวข้อง (Related Projects)
+
+- **[Antigravity Voice Reader](https://github.com/layterfay-droid/antigravity-voice-reader)** — ระบบอ่านออกเสียงคำตอบจากแชท Antigravity อัตโนมัติแบบหลายเครื่อง ออกแบบมาให้ฟังสบายทั้งที่บ้านและตอนขับรถ รองรับไทย/อังกฤษ, Gemini 3.8 Flash-Lite SSE streaming, ตัวคุมโควตา Google Cloud TTS, Edge-TTS สำรองอัตโนมัติ, ลำโพง Satellite (PipeWire) และสตรีม MP3 ต่อเนื่องแบบล็อกจอผ่านหน้าเว็บ PWA
+
+---
 
 ดูรายละเอียดเชิงเทคนิคฉบับเต็มได้ที่โฟลเดอร์ [`docs/`](docs/architecture.md) — เผยแพร่ภายใต้สัญญาอนุญาต [MIT License](LICENSE)

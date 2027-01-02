@@ -8,6 +8,32 @@ Instead of scattering loose prompts across chats, `raylab-agent-os` combines a d
 
 ---
 
+## One-Prompt Setup for AI Agents (Start Here)
+
+New to coding or arriving from YouTube? You do **not** need to read all 100+ files manually. Copy and paste this single prompt into **Antigravity**, **Cursor**, or **Claude Code** — your AI agent will inspect the repo, explain things in plain language, and help you adopt only what you need safely:
+
+```text
+Please inspect https://github.com/layterfay-droid/raylab-agent-os.git and help me adopt it safely.
+I prefer plain, beginner-friendly explanations without overwhelming me with all the files at once.
+
+Follow these safety rules:
+1. Clone into a regular projects folder (NEVER inside ~/.gemini/).
+2. Do NOT overwrite any of my existing rules, skills, or configs without showing me a quick diff and asking first (back up any existing files first).
+3. Ask me which option I want before installing:
+   (a) Rules + Notebook only — copy blueprint/rules/AGENTS.example.md and blueprint/rules/notebook.example.md (or show blueprint/rules/examples/AGENTS.raylab-th.md as a Thai reference) and help me fill in the <...> placeholders.
+   (b) Swarm Playbook only — add blueprint/skills/raylab-swarm/SKILL.md (and optionally blueprint/templates/swarm-team.SKILL.md.tmpl) to my skills folder.
+   (c) Full Core install — run ./install.sh --dry-run first, explain what it will create and symlink, wait for my approval, then run ./install.sh --core and guide me through config/cluster.example.json and secrets.env (never print or commit secrets).
+4. Start by summarizing what each option gives me in 3–5 simple bullets, then ask which one I choose.
+```
+
+| Path | Best For | What You Adopt |
+| :--- | :--- | :--- |
+| **(a) Rules + Notebook only** | Anyone wanting calmer, smarter AI habits in 2 minutes | `blueprint/rules/AGENTS.example.md`, `blueprint/rules/notebook.example.md` |
+| **(b) Swarm Playbook only** | Multi-agent teams using `/swarm` roles & lifecycles | `blueprint/skills/raylab-swarm/SKILL.md` (+ optional `swarm-team.SKILL.md.tmpl`) |
+| **(c) Full Core install** | Power users & multi-node clusters (hooks, memory, Catalyst) | `./install.sh --dry-run` -> `./install.sh --core` + local `cluster.json` / `secrets.env` |
+
+---
+
 ## Architecture
 
 ```mermaid
@@ -60,7 +86,7 @@ flowchart TD
 
 ```bash
 # 1. Clone into a regular projects directory (NEVER inside ~/.gemini/)
-git clone <your-repo-url> raylab-agent-os
+git clone https://github.com/layterfay-droid/raylab-agent-os.git raylab-agent-os
 cd raylab-agent-os
 
 # 2. Preview what install.sh will render and symlink (safe dry-run)
@@ -122,6 +148,12 @@ raylab-agent-os/
   python3 tools/pre_push_gate.py
   ```
   Blocks repositories rooted inside `~/.gemini`, forbidden runtime/secret files, oversized files, RFC1918 private LAN IPs, Tailscale CGNAT IPs, personal home paths/hostnames, personal notification topics, and secret literals — and executes isolated smoke tests under a temporary `$HOME`.
+
+---
+
+## Related Projects
+
+- **[Antigravity Voice Reader](https://github.com/layterfay-droid/antigravity-voice-reader)** — A multi-node, driving-friendly auto-voice reader and PWA web controller for Antigravity chat transcripts (Thai & English). Features Gemini 3.8 Flash-Lite single-request SSE streaming, Google Cloud TTS quota guard, automatic Edge-TTS fallback, remote PipeWire satellites, and a continuous lock-screen MP3 stream.
 
 ---
 
